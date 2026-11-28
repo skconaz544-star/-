@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام المسابقات — أونلاين (Firebase)</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: rgba(17, 24, 39, 0.9);
+      --bg-elevated: #162033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-gold: #fbbf24;
+      --accent-green: #10b981;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-red: #ef4444;
+      --radius: 14px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .auth-card {
+      max-width: 440px;
+      margin: 40px auto;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s, filter 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-gray { background: #334155; }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .user-info h2 {
+      font-size: 1.25rem;
+      color: #60a5fa;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .participants-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .participants-list li {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-panel {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .admin-panel h3 {
+      color: #f87171;
+      margin-bottom: 14px;
+      font-size: 1.05rem;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .admin-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #1e293b;
+      color: #fff;
+      border-right: 4px solid var(--accent-green);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- شاشة تسجيل الدخول والتسجيل -->
+    <section id="authSection" class="card auth-card">
+      <div class="title">🏆 نظام المسابقات</div>
+      <p class="subtitle">مرتبط بقاعدة بيانات سحابية (Firebase Firestore)</p>
+
+      <div class="form-group">
+        <label for="authUsername">اسم المستخدم</label>
+        <input id="authUsername" type="text" placeholder="مثال: host أو لاعب1" autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label for="authPassword">كلمة المرور</label>
+        <input id="authPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+      </div>
+
+      <div class="btn-row">
+        <button id="loginBtn" class="btn-green" style="flex: 1;" onclick="handleLogin()">دخول</button>
+        <button id="registerBtn" class="btn-blue" style="flex: 1;" onclick="handleRegister()">حساب جديد</button>
+      </div>
+    </section>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <section id="dashboardSection" class="card hidden">
+      <div class="header-bar">
+        <div class="user-info">
+          <h2 id="welcomeText">أهلاً بك</h2>
+          <span id="roleBadge" class="badge">الصلاحية: User</span>
+        </div>
+        <div class="btn-row" style="margin-top: 0; align-items: center;">
+          <span class="live-dot">● متصل لحظياً</span>
+          <button class="btn-red" onclick="logout()">تسجيل خروج</button>
+        </div>
+      </div>
+
+      <div id="contestArea"></div>
+
+      <!-- لوحة تحكم الأدمن (Host) -->
+      <div id="adminPanel" class="admin-panel hidden">
+        <h3>🛡️ لوحة تحكم الأدمن (Host)</h3>
+        <div class="admin-grid">
+          <div class="admin-box">
+            <label for="assistantInput">تعيين مساعد (Assistant)</label>
+            <div class="inline-form">
+              <input id="assistantInput" type="text" placeholder="اسم المستخدم" />
+              <button class="btn-purple" onclick="makeAssistant()">تعيين</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <label for="kickInput">طرد مستخدم من النظام</label>
+            <div class="inline-form">
+              <input id="kickInput" type="text" placeholder="اسم المستخدم" />
+              <button class="btn-red" onclick="kickUser()">طرد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة إنشاء مسابقة جديدة -->
+  <div id="createModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="color: var(--accent-gold); margin-bottom: 14px;">➕ إنشاء مسابقة جديدة</h3>
+      <div class="form-group">
+        <label for="contestNameInput">اسم المسابقة</label>
+        <input id="contestNameInput" type="text" placeholder="مثال: بطولة الصدارة" />
+      </div>
+      <div class="form-group">
+        <label for="contestPrizeInput">المبلغ المالي (الجائزة)</label>
+        <input id="contestPrizeInput" type="text" placeholder="مثال: 500 ريال" />
+      </div>
+      <div class="form-group">
+        <label for="contestMaxInput">الحد الأقصى من المشاركين</label>
+        <input id="contestMaxInput" type="number" min="1" placeholder="مثال: 10" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-green" style="flex: 1;" onclick="saveContest()">بدء المسابقة ونشرها</button>
+        <button class="btn-gray" onclick="closeCreateModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB45S_ZFD2tl1rz82nqdRzZTZNUkqrhyck",
+      authDomain: "hglshfrhj.firebaseapp.com",
+      projectId: "hglshfrhj",
+      storageBucket: "hglshfrhj.firebasestorage.app",
+      messagingSenderId: "452169901621",
+      appId: "1:452169901621:web:dd7b60150e14371f1ef37c",
+      measurementId: "G-G4LJZFELKJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const activeContestRef = doc(db, "system", "active_contest");
+
+    let currentUser = null;
+    let currentRole = "User";
+    let unsubscribeContest = null;
+    let unsubscribeUser = null;
+    let latestContestData = { contest: null, participants: [] };
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.borderRightColor = isError ? "#ef4444" : "#10b981";
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    async function ensureHostExists() {
+      const hostRef = doc(db, "users", "host");
+      const snap = await getDoc(hostRef);
+      if (!snap.exists()) {
+        await setDoc(hostRef, {
+          password: "qwertyuiop1234567890",
+          role: "Host"
+        });
+      }
+      const contestSnap = await getDoc(activeContestRef);
+      if (!contestSnap.exists()) {
+        await setDoc(activeContestRef, {
+          contest: null,
+          participants: []
+        });
+      }
+    }
+
+    ensureHostExists().catch((err) => {
+      console.error(err);
+      showToast("تأكد من إنشاء Firestore Database في وضع Test mode داخل Firebase.", true);
+    });
+
+    window.handleLogin = async function () {
+      const u = document.getElementById("authUsername").value.trim();
+      const p = document.getElementById("authPassword").value.trim();
+
+      if (!u || !p) {
+        return showToast("الرجاء إدخال اسم المستخدم وكلمة المرور!", true);
+      }
+
+      try {
+        await ensureHostExists();
+        const userSnap = await getDoc(doc(db, "users", u));
+        if (!userSnap.exists()) {
+          return showToast("اسم المستخدم أو كلمة المرور غير صحيحة!", true);
+        }
+
+        const data = userSnap.data();
+        if (data.password === p) {
+          currentUser = u;
+          currentRole = data.role || "User";
+          document.getElementById("authPassword").value = "";
+          showToast(`تم تسجيل الدخول بنجاح كـ (${currentRole})`);
+          startLiveListeners();
+          renderDashboard();
+        } else {
+          showToast("اسم المستخدم أو كلمة المرور غير صحيحة!", true);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر الاتصال بقاعدة البيانات. تحقق من Firestore!", true);
+      }
+    };
+
+    window.handleRegister = async function () {
+      const u = document.getElementById("authUsername").value.trim();
+      const p = document.getElementById("authPassword").value.trim();
+
+      if (!u || !p) {
+        return showToast("الرجاء إدخال بيانات صحيحة للتسجيل!", true);
+      }
+
+      try {
+        await ensureHostExists();
+        const userRef = doc(db, "users", u);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          return showToast("اسم المستخدم مستخدم مسبقاً!", true);
+        }
+
+        await setDoc(userRef, {
+          password: p,
+          role: "User"
+        });
+
+        showToast("تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن.");
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء إنشاء الحساب في Firestore.", true);
+      }
+    };
+
+    function startLiveListeners() {
+      if (unsubscribeContest) unsubscribeContest();
+      if (unsubscribeUser) unsubscribeUser();
+
+      unsubscribeContest = onSnapshot(activeContestRef, (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          latestContestData = {
+            contest: d.contest || null,
+            participants: Array.isArray(d.participants) ? d.participants : []
+          };
+          if (currentUser) renderDashboard();
+        }
+      });
+
+      unsubscribeUser = onSnapshot(doc(db, "users", currentUser), (snap) => {
+        if (!snap.exists()) {
+          showToast("تمت إزالة حسابك من النظام.", true);
+          window.logout();
+          return;
+        }
+        const updatedRole = snap.data().role || "User";
+        if (updatedRole !== currentRole) {
+          currentRole = updatedRole;
+          renderDashboard();
+        }
+      });
+    }
+
+    window.logout = function () {
+      if (unsubscribeContest) unsubscribeContest();
+      if (unsubscribeUser) unsubscribeUser();
+      unsubscribeContest = null;
+      unsubscribeUser = null;
+      currentUser = null;
+      currentRole = "User";
+      document.getElementById("dashboardSection").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    };
+
+    function renderDashboard() {
+      if (!currentUser) return;
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("dashboardSection").classList.remove("hidden");
+
+      document.getElementById("welcomeText").textContent = `أهلاً بك، ${currentUser}`;
+      document.getElementById("roleBadge").textContent = `الصلاحية: ${currentRole}`;
+
+      const adminPanel = document.getElementById("adminPanel");
+      if (currentRole === "Host") {
+        adminPanel.classList.remove("hidden");
+      } else {
+        adminPanel.classList.add("hidden");
+      }
+
+      renderContestArea(currentRole);
+    }
+
+    function renderContestArea(role) {
+      const container = document.getElementById("contestArea");
+      const contest = latestContestData.contest;
+      const parts = latestContestData.participants;
+
+      if (!contest) {
+        let canCreateHtml = "";
+        if (role === "Host" || role === "Assistant") {
+          canCreateHtml = `<div class="btn-row" style="justify-content: center;"><button class="btn-blue" onclick="openCreateModal()">➕ إنشاء مسابقة جديدة</button></div>`;
+        }
+        container.innerHTML = `
+          <div class="stat-box" style="text-align: center; padding: 28px;">
+            <p style="color: var(--text-muted); font-size: 1.05rem;">لا توجد مسابقة نشطة حالياً. انتظر الأدمن لإنشاء مسابقة.</p>
+            ${canCreateHtml}
+          </div>
+        `;
+        return;
+      }
+
+      const remaining = Math.max(0, contest.max_slots - parts.length);
+      const isJoined = parts.includes(currentUser);
+
+      let actionHtml = "";
+      if (!isJoined) {
+        if (remaining > 0) {
+          actionHtml = `<button class="btn-green" onclick="joinContest()">الدخول للمسابقة</button>`;
+        } else {
+          actionHtml = `<p style="color: #f87171; font-weight: 700;">عذراً، اكتمل العدد الأقصى للمسابقة!</p>`;
+        }
+      } else {
+        actionHtml = `<button class="btn-red" onclick="leaveContest()">مغادرة المسابقة</button>`;
+      }
+
+      const participantsHtml = parts.length
+        ? parts.map((p, idx) => `<li><span>${idx + 1}. ${escapeHtml(p)}</span><span style="color: var(--accent-green); font-size: 0.78rem;">مسجل</span></li>`).join("")
+        : `<li style="color: var(--text-muted);">لا يوجد مشاركون بعد</li>`;
+
+      container.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">🎮 المسابقة النشطة</div>
+            <div class="stat-value">${escapeHtml(contest.name)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">💰 الجائزة</div>
+            <div class="stat-value" style="color: var(--accent-gold);">${escapeHtml(contest.prize)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">👥 الحد الأقصى</div>
+            <div class="stat-value">${contest.max_slots}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">⏳ المقاعد المتبقية</div>
+            <div class="stat-value" style="color: ${remaining > 0 ? "#34d399" : "#f87171"};">${remaining}</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 18px;">${actionHtml}</div>
+
+        <div>
+          <label>قائمة المشاركين المسجلين (${parts.length})</label>
+          <ul class="participants-list">${participantsHtml}</ul>
+        </div>
+      `;
+    }
+
+    window.joinContest = async function () {
+      const contest = latestContestData.contest;
+      const parts = [...latestContestData.participants];
+      if (!contest || parts.includes(currentUser)) return;
+      if (parts.length >= contest.max_slots) {
+        return showToast("اكتمل العدد الأقصى للمسابقة!", true);
+      }
+      parts.push(currentUser);
+      await updateDoc(activeContestRef, { participants: parts });
+      showToast("تم تسجيل دخولك في المسابقة!");
+    };
+
+    window.leaveContest = async function () {
+      const parts = latestContestData.participants.filter((u) => u !== currentUser);
+      await updateDoc(activeContestRef, { participants: parts });
+      showToast("تمت مغادرة المسابقة.");
+    };
+
+    window.openCreateModal = function () {
+      document.getElementById("createModal").classList.add("active");
+    };
+
+    window.closeCreateModal = function () {
+      document.getElementById("createModal").classList.remove("active");
+    };
+
+    window.saveContest = async function () {
+      const name = document.getElementById("contestNameInput").value.trim();
+      const prize = document.getElementById("contestPrizeInput").value.trim();
+      const maxVal = parseInt(document.getElementById("contestMaxInput").value.trim(), 10);
+
+      if (!name || !prize) {
+        return showToast("الرجاء إدخال اسم المسابقة والجائزة!", true);
+      }
+      if (!Number.isInteger(maxVal) || maxVal <= 0) {
+        return showToast("الحد الأقصى يجب أن يكون رقماً صحيحاً أكبر من صفر!", true);
+      }
+
+      await setDoc(activeContestRef, {
+        contest: { name, prize, max_slots: maxVal },
+        participants: []
+      });
+
+      document.getElementById("contestNameInput").value = "";
+      document.getElementById("contestPrizeInput").value = "";
+      document.getElementById("contestMaxInput").value = "";
+      closeCreateModal();
+      showToast("تم إنشاء المسابقة ونشرها للجميع!");
+    };
+
+    window.makeAssistant = async function () {
+      const uname = document.getElementById("assistantInput").value.trim();
+      if (!uname) return showToast("أدخل اسم المستخدم أولاً!", true);
+      const userRef = doc(db, "users", uname);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        return showToast("المستخدم غير موجود!", true);
+      }
+      await updateDoc(userRef, { role: "Assistant" });
+      document.getElementById("assistantInput").value = "";
+      showToast(`تم تعيين المستخدم ${uname} كمساعد بنجاح!`);
+    };
+
+    window.kickUser = async function () {
+      const uname = document.getElementById("kickInput").value.trim();
+      if (!uname) return showToast("أدخل اسم المستخدم أولاً!", true);
+      if (uname === "host") {
+        return showToast("لا يمكن طرد الهوست الرئيسي!", true);
+      }
+      const userRef = doc(db, "users", uname);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        return showToast("المستخدم غير موجود!", true);
+      }
+      await deleteDoc(userRef);
+      const filteredParts = latestContestData.participants.filter((p) => p !== uname);
+      await updateDoc(activeContestRef, { participants: filteredParts });
+      document.getElementById("kickInput").value = "";
+      showToast(`تم طرد المستخدم ${uname} من النظام بنجاح!`);
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
